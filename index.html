@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新能源汽车动力电池产业链知识图谱</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<link rel="stylesheet" href="finance_style.css">
+</head>
+<body>
+  <header>
+    <h1>🔋 动力电池产业链知识图谱</h1>
+    <nav id="tabs">
+      <button class="tab active" data-view="graph">🕸 可视化展示</button>
+      <button class="tab" data-view="qa">💬 检索问答</button>
+      <button class="tab" data-view="chain">🔗 上下游分析</button>
+      <button class="tab" data-view="material">🧪 材料反查</button>
+      <button class="tab" data-view="key">⭐ 关键主体</button>
+      <button class="tab" data-view="risk">⚠️ 风险预警</button>
+      <button class="tab" data-view="finance">📊 采购与财务</button>
+    </nav>
+    <span class="badge">Neo4j → 静态页 → Render</span>
+  </header>
+
+  <!-- 视图1：可视化展示 -->
+  <section class="view active" id="view-graph">
+    <div class="layout">
+      <aside id="sidebar">
+        <h3>产业链环节</h3>
+        <div id="tree"><div class="loading">加载中…</div></div>
+        <h3 style="margin-top:16px">关系类型</h3>
+        <div id="legend"></div>
+      </aside>
+      <main id="graph"></main>
+      <aside id="panel">
+        <h3>节点详情</h3>
+        <div id="detail">点击图中或左侧节点查看</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 视图2：知识检索与智能问答 -->
+  <section class="view" id="view-qa">
+    <div class="toolbar">
+      <input id="qa-input" placeholder="输入自然语言问题，如：宁德时代关联哪些电池种类？宁德时代的两跳上游有哪些？">
+      <button id="qa-btn">提问</button>
+      <span class="hint">覆盖 CQ01–CQ13：电池种类 / 供应商 / 两跳追溯 / 材料反查 / 共同上游 / 关键主体 / 断供影响</span>
+    </div>
+    <div class="qa-body">
+      <div id="qa-log"><div class="qa-msg bot">你好，我是动力电池产业链知识问答助手。答案均来自已导入图谱，可逐条溯源到源表与单元格（CQ12）。点击下方示例或自行输入：</div></div>
+      <div class="qa-suggest">
+        <div class="chip">宁德时代关联哪些电池种类？</div>
+        <div class="chip">宁德时代的一级供应商有哪些？</div>
+        <div class="chip">从宁德时代向上游追溯两跳</div>
+        <div class="chip">哪些供应商关联正极材料？</div>
+        <div class="chip">宁德时代的共同上游有哪些？</div>
+        <div class="chip">谁是产业链关键主体？</div>
+        <div class="chip">当升科技断供会影响谁？</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图3：产业链上下游分析（含两跳追溯 CQ03） -->
+  <section class="view" id="view-chain">
+    <div class="toolbar">
+      <input id="chain-input" placeholder="输入企业或环节名称，如：宁德时代 / 中游-电池制造">
+      <button id="chain-btn">分析</button>
+      <span class="hint">向上追溯供应商（上游）、向下追踪客户（下游），支持两跳路径（CQ03）</span>
+    </div>
+    <div id="chain-result" class="result-empty">输入名称后，展示其上游供应商链路与下游客户链路。</div>
+  </section>
+
+  <!-- 视图4：材料反查（CQ01 / CQ04：企业↔产品↔分类） -->
+  <section class="view" id="view-material">
+    <div class="toolbar">
+      <input id="mat-input" placeholder="输入材料或产品类别，如：正极 / 负极 / 电解液 / 隔膜 / 磷酸铁锂电池">
+      <button id="mat-btn">反查</button>
+      <span class="hint">输入材料/产品类别→列出关联企业（CQ04）；输入企业→列出其关联电池种类（CQ01）</span>
+    </div>
+    <div id="mat-result" class="result-empty">输入材料或产品类别，反查关联企业与标准分类。</div>
+  </section>
+
+  <!-- 视图5：关键主体识别（CQ05 共同上游 / CQ06 中心性 / CQ07 单点依赖） -->
+  <section class="view" id="view-key">
+    <div class="toolbar">
+      <span class="hint">三个视角：① 中心性综合评分 ② 共同上游覆盖数（CQ05）③ 仅一个已知上游的一级供应商（CQ07）</span>
+      <button id="key-btn">重新计算</button>
+    </div>
+    <div id="key-result" class="result-empty">计算中…</div>
+  </section>
+
+  <!-- 视图6：供应链风险预警（CQ08 / CQ09） -->
+  <section class="view" id="view-risk">
+    <div class="toolbar">
+      <input id="risk-input" placeholder="输入风险企业，如：当升科技">
+      <input id="risk-hop" type="number" min="1" max="5" value="2" style="width:70px">
+      <button id="risk-btn">做断供推演</button>
+      <span class="hint">模拟该企业断供，N 跳内受影响的下游节点（CQ08）；可对比移除前后路径（CQ09）</span>
+    </div>
+    <div id="risk-result" class="result-empty">选中一家企业并设置跳数，高亮受波及范围并列出风险清单。</div>
+  </section>
+
+  <!-- 视图7：采购与财务（CQ10 集中度 / CQ11 财务概况） -->
+  <section class="view" id="view-finance">
+    <div class="toolbar">
+      <span class="hint">宁德时代前五大供应商采购集中度 CR1/CR5（CQ10）与财务概况（CQ11）；原值保留、单位未确认时标注 unknown</span>
+      <button id="fin-btn">加载</button>
+    </div>
+    <div id="fin-result" class="result-empty">点击“加载”，展示采购集中度与财务快照（依赖 ProcurementDisclosure / FinancialSnapshot 节点）。</div>
+  </section>
+
+  <footer>
+    <span id="stats">加载中…</span>
+    <span>数据来源：Neo4j 导出 · 字段 source_file / excel_row 可溯源</span>
+  </footer>
+
+  <script src="graph-data.js"></script>
+  <script src="app.js"></script>
+  <script src="finance_fix.js"></script>
+  <script src="material_fix.js"></script>
+  <script src="qa_material_fix.js"></script>
+</body>
+</html>
